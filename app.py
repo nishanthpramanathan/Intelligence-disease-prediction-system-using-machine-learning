@@ -111,25 +111,62 @@ class PredictionHistory(db.Model):
 
 def load_model():
 
-    if not os.path.exists(MODEL_PATH):
+    if not os.path.isfile(MODEL_PATH):
+
+        print("Model file not found:", MODEL_PATH)
+
         return None
 
     try:
+
         model_bundle = joblib.load(MODEL_PATH)
 
-        if (
-            not isinstance(model_bundle, dict)
-            or "model" not in model_bundle
-            or "symptoms" not in model_bundle
-        ):
-            print("Invalid model file format.")
+        if not isinstance(model_bundle, dict):
+
+            print("Invalid model format.")
+
             return None
+
+        if "model" not in model_bundle:
+
+            print("Model object missing.")
+
+            return None
+
+        if "symptoms" not in model_bundle:
+
+            print("Symptoms list missing.")
+
+            return None
+
+        symptoms = model_bundle["symptoms"]
+
+        if not isinstance(symptoms, (list, tuple)):
+
+            print("Invalid symptoms format.")
+
+            return None
+
+        if len(symptoms) == 0:
+
+            print("Symptoms list is empty.")
+
+            return None
+
+        if not hasattr(model_bundle["model"], "predict"):
+
+            print("Invalid prediction model.")
+
+            return None
+
+        model_bundle["symptoms"] = list(symptoms)
 
         return model_bundle
 
     except Exception as error:
 
         print("Model loading error:", error)
+
         return None
 
 
@@ -232,6 +269,7 @@ def login():
             session.clear()
 
             session["user_id"] = user.id
+
             session["username"] = user.username
 
             return redirect(url_for("dashboard"))
@@ -256,15 +294,10 @@ def logout():
 
 
 # =====================================
-# 9. USER DASHBOARD
+# 9. DASHBOARD DATA
 # =====================================
 
-@app.route("/dashboard")
-def dashboard():
-
-    if "user_id" not in session:
-
-        return redirect(url_for("login"))
+def get_dashboard_data():
 
     model_bundle = load_model()
 
@@ -274,20 +307,16 @@ def dashboard():
 
         flash(
             "Prediction model is unavailable. "
-            "Please train the model first."
+            "Please check the trained model."
         )
 
     else:
 
-        symptoms = list(model_bundle["symptoms"])
-
-    # Total predictions
+        symptoms = model_bundle["symptoms"]
 
     total_predictions = PredictionHistory.query.filter_by(
         user_id=session["user_id"]
     ).count()
-
-    # Top 5 predicted diseases
 
     disease_data = db.session.query(
         PredictionHistory.predicted_label,
@@ -308,6 +337,32 @@ def dashboard():
         item[1] for item in disease_data
     ]
 
+    return (
+        symptoms,
+        total_predictions,
+        disease_labels,
+        disease_counts
+    )
+
+
+# =====================================
+# 10. USER DASHBOARD
+# =====================================
+
+@app.route("/dashboard")
+def dashboard():
+
+    if "user_id" not in session:
+
+        return redirect(url_for("login"))
+
+    (
+        symptoms,
+        total_predictions,
+        disease_labels,
+        disease_counts
+    ) = get_dashboard_data()
+
     return render_template(
         "dashboard.html",
         symptoms=symptoms,
@@ -318,7 +373,37 @@ def dashboard():
 
 
 # =====================================
-# 10. DISEASE PREDICTION
+# 11. SEPARATE SYMPTOMS PAGE
+# =====================================
+
+@app.route("/symptoms")
+def symptoms_page():
+
+    if "user_id" not in session:
+
+        return redirect(url_for("login"))
+
+    model_bundle = load_model()
+
+    if model_bundle is None:
+
+        flash(
+            "Prediction model is unavailable. "
+            "Please check your model file."
+        )
+
+        return redirect(url_for("dashboard"))
+
+    symptoms = model_bundle["symptoms"]
+
+    return render_template(
+        "symptoms.html",
+        symptoms=symptoms
+    )
+
+
+# =====================================
+# 12. DISEASE PREDICTION
 # =====================================
 
 @app.route("/predict", methods=["POST"])
@@ -334,9 +419,7 @@ def predict():
 
         flash("Prediction model is not available.")
 
-        return redirect(url_for("dashboard"))
-
-    # Get selected symptoms
+        return redirect(url_for("symptoms_page"))
 
     selected = request.form.getlist("symptoms")
 
@@ -344,9 +427,7 @@ def predict():
 
         flash("Please select at least one symptom.")
 
-        return redirect(url_for("dashboard"))
-
-    # Validate symptoms
+        return redirect(url_for("symptoms_page"))
 
     known_symptoms = set(model_bundle["symptoms"])
 
@@ -360,52 +441,51 @@ def predict():
 
         flash("No recognized symptoms selected.")
 
-        return redirect(url_for("dashboard"))
-
-    # Create input dataframe
-
-    row = pd.DataFrame(
-        [
-            [
-                1 if symptom in selected else 0
-                for symptom in model_bundle["symptoms"]
-            ]
-        ],
-        columns=model_bundle["symptoms"]
-    )
+        return redirect(url_for("symptoms_page"))
 
     try:
 
+        row = pd.DataFrame(
+            [
+                [
+                    1 if symptom in selected else 0
+                    for symptom in model_bundle["symptoms"]
+                ]
+            ],
+            columns=model_bundle["symptoms"]
+        )
+
         prediction = model_bundle["model"].predict(row)[0]
 
+        history_record = PredictionHistory(
+            user_id=session["user_id"],
+            symptoms=", ".join(selected),
+            predicted_label=str(prediction)
+        )
+
+        db.session.add(history_record)
+
+        db.session.commit()
+
+        return render_template(
+            "result.html",
+            prediction=prediction,
+            symptoms=selected
+        )
+
     except Exception as error:
+
+        db.session.rollback()
 
         print("Prediction error:", error)
 
         flash("Unable to generate prediction.")
 
-        return redirect(url_for("dashboard"))
-
-    # Save prediction history
-
-    history_record = PredictionHistory(
-        user_id=session["user_id"],
-        symptoms=", ".join(selected),
-        predicted_label=str(prediction)
-    )
-
-    db.session.add(history_record)
-    db.session.commit()
-
-    return render_template(
-        "result.html",
-        prediction=prediction,
-        symptoms=selected
-    )
+        return redirect(url_for("symptoms_page"))
 
 
 # =====================================
-# 11. PREDICTION HISTORY
+# 13. PREDICTION HISTORY
 # =====================================
 
 @app.route("/history")
@@ -428,7 +508,7 @@ def history():
 
 
 # =====================================
-# 12. MEDICAL CHATBOT
+# 14. MEDICAL CHATBOT
 # =====================================
 
 @app.route("/chatbot", methods=["GET", "POST"])
@@ -439,6 +519,7 @@ def chatbot():
         return redirect(url_for("login"))
 
     question = ""
+
     answer = ""
 
     if request.method == "POST":
@@ -453,8 +534,6 @@ def chatbot():
 
             answer = "Please enter your health question."
 
-        # EMERGENCY SYMPTOMS
-
         elif any(term in q for term in [
             "chest pain",
             "breathing difficulty",
@@ -467,13 +546,10 @@ def chatbot():
 
             answer = (
                 "EMERGENCY WARNING!\n\n"
-                "Your described symptoms may indicate a serious "
-                "medical emergency.\n\n"
+                "Your symptoms may indicate a serious medical emergency.\n\n"
                 "Please seek emergency medical attention immediately. "
                 "Do not delay getting medical help."
             )
-
-        # FEVER
 
         elif "fever" in q or "temperature" in q:
 
@@ -484,12 +560,8 @@ def chatbot():
                 "3. Monitor your body temperature.\n\n"
                 "4. Wear comfortable clothing.\n\n"
                 "5. Consult a qualified doctor if fever persists "
-                "or worsens.\n\n"
-                "These suggestions are not a diagnosis "
-                "or medicine prescription."
+                "or worsens."
             )
-
-        # HEADACHE
 
         elif "headache" in q:
 
@@ -499,13 +571,8 @@ def chatbot():
                 "2. Take proper rest.\n\n"
                 "3. Avoid excessive screen time.\n\n"
                 "4. Rest in a quiet place.\n\n"
-                "5. Consult a doctor if the headache is severe "
-                "or repeated.\n\n"
-                "Seek emergency help for a sudden, unusually severe "
-                "headache or serious accompanying symptoms."
+                "5. Consult a doctor if severe or repeated."
             )
-
-        # COLD AND SNEEZING
 
         elif any(term in q for term in [
             "cold",
@@ -522,8 +589,6 @@ def chatbot():
                 "5. Consult a doctor if symptoms worsen."
             )
 
-        # COUGH
-
         elif "cough" in q:
 
             answer = (
@@ -531,12 +596,8 @@ def chatbot():
                 "1. Drink enough fluids.\n\n"
                 "2. Take adequate rest.\n\n"
                 "3. Avoid smoke and irritating substances.\n\n"
-                "4. Consult a doctor if cough persists or worsens.\n\n"
-                "Seek urgent medical attention for breathing difficulty "
-                "or chest pain."
+                "4. Consult a doctor if cough persists or worsens."
             )
-
-        # HYDRATION
 
         elif any(term in q for term in [
             "water",
@@ -553,8 +614,6 @@ def chatbot():
                 "4. Seek medical advice if you feel severely unwell."
             )
 
-        # FOOD AND DIET
-
         elif any(term in q for term in [
             "food",
             "diet",
@@ -567,12 +626,8 @@ def chatbot():
                 "2. Eat a balanced variety of foods.\n\n"
                 "3. Include suitable protein sources.\n\n"
                 "4. Drink enough water.\n\n"
-                "5. Limit excessive sugary and highly processed foods.\n\n"
-                "For a medical diet, consult a qualified dietitian "
-                "or doctor."
+                "5. Limit excessive sugary and processed foods."
             )
-
-        # GENERAL RESPONSE
 
         else:
 
@@ -598,7 +653,7 @@ def chatbot():
 
 
 # =====================================
-# 13. HOSPITAL AND LOCATION FINDER
+# 15. HOSPITAL FINDER
 # =====================================
 
 @app.route("/hospital-finder")
@@ -612,13 +667,36 @@ def hospital_finder():
         "hospital_finder.html"
     )
 
+
 # =====================================
-# 14. RUN APPLICATION
+# 16. HEALTH CHECK
+# =====================================
+
+@app.route("/health")
+def health():
+
+    model_bundle = load_model()
+
+    return {
+        "status": "running",
+        "model_available": model_bundle is not None,
+        "symptoms_count": (
+            len(model_bundle["symptoms"])
+            if model_bundle else 0
+        )
+    }
+
+
+# =====================================
+# 17. RUN APPLICATION
 # =====================================
 
 if __name__ == "__main__":
+
+    port = int(os.environ.get("PORT", 5000))
+
     app.run(
         host="0.0.0.0",
-        port=5000,
-        debug=True
+        port=port,
+        debug=False
     )
