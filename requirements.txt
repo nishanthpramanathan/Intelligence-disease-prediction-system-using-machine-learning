@@ -1,8 +1,8 @@
-Flask 
-Flash-SQLAlchemy
-numpy 
+Flask
+Flask-SQLAlchemy
+numpy
 pandas
 scikit-learn
 joblib
-gunicorn 
+gunicorn
 pillow
