@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HealthCare AI - Intelligent Disease Prediction</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+
+    <header class="navbar">
+
+        <div class="nav-container">
+
+            <a href="{{ url_for('home') }}" class="logo">
+                🏥 HealthCare AI
+            </a>
+
+            <nav class="nav-links">
+
+                <a href="{{ url_for('home') }}">Home</a>
+
+                {% if session.get('user_id') %}
+
+                    <a href="{{ url_for('dashboard') }}">
+                        Dashboard
+                    </a>
+
+                    <a href="{{ url_for('history') }}">
+                        History
+                    </a>
+
+                    <a href="{{ url_for('chatbot') }}">
+                        AI Chatbot
+                    </a>
+
+                    <a href="{{ url_for('logout') }}"
+                       class="logout-btn">
+                        Logout
+                    </a>
+
+                {% else %}
+
+                    <a href="{{ url_for('login') }}">
+                        Login
+                    </a>
+
+                    <a href="{{ url_for('register') }}"
+                       class="register-btn">
+                        Get Started
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-container">
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages() %}
+
+            {% if messages %}
+
+                <div class="notice">
+
+                    {% for m in messages %}
+
+                        <p>{{ m }}</p>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- PAGE CONTENT -->
+
+        {% block content %}
+
+        {% endblock %}
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <div class="footer-content">
+
+            <h3>🏥 HealthCare AI</h3>
+
+            <p>
+                Intelligent Disease Prediction System
+            </p>
+
+            <p>
+                Making healthcare information more accessible.
+            </p>
+
+            <div class="footer-bottom">
+
+                <p>
+                    © 2026 HealthCare AI. All Rights Reserved.
+                </p>
+
+                <p>
+                    Educational purposes only.
+                    Not a substitute for professional medical diagnosis.
+                </p>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Health Assistant</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0f7fa, #e3f2fd);
+            min-height: 100vh;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #075985, #0891b2);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+        }
+
+        .chat-area {
+            padding: 30px;
+            min-height: 300px;
+        }
+
+        .bot-message {
+            background: #e0f7fa;
+            padding: 18px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            line-height: 1.7;
+            color: #164e63;
+        }
+
+        .question {
+            background: #075985;
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            margin-left: 20%;
+            text-align: left;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+        }
+
+        .answer {
+            background: #e0f7fa;
+            color: #164e63;
+            padding: 18px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        input:focus {
+            border-color: #0891b2;
+            box-shadow: 0 0 0 2px rgba(8, 145, 178, 0.12);
+        }
+
+        button {
+            background: #0891b2;
+            color: white;
+            border: none;
+            padding: 15px 22px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #075985;
+        }
+
+        .notice {
+            padding: 18px 25px;
+            background: #fff7ed;
+            color: #9a3412;
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.7;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            padding: 20px;
+            color: #075985;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back:hover {
+            color: #0891b2;
+        }
+
+        @media(max-width: 500px) {
+            form {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .question {
+                margin-left: 5%;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .chat-area {
+                padding: 20px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Header -->
+        <div class="header">
+
+            <h1>🤖 AI Health Assistant</h1>
+
+            <p>Your General Health Information Assistant</p>
+
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-area">
+
+            <div class="bot-message">
+
+                <strong>🤖 Health Assistant</strong>
+
+                <br><br>
+
+                Hello! Welcome to your Health Assistant.
+
+                <br><br>
+
+                You can ask general health questions about:
+
+                <br><br>
+
+                🌡️ Fever and common cold
+                <br>
+                🤕 Headache
+                <br>
+                💧 Hydration
+                <br>
+                🥗 Healthy food habits
+
+                <br><br>
+
+                How can I help you today?
+
+            </div>
+
+            {% if question %}
+
+            <div class="question">
+
+                <strong>You:</strong>
+
+                <br><br>
+
+                {{ question }}
+
+            </div>
+
+            {% endif %}
+
+            {% if answer %}
+
+            <div class="answer">
+
+                <strong>🤖 Assistant Response</strong>
+
+                <br><br>
+
+                {{ answer }}
+
+            </div>
+
+            {% endif %}
+
+            <!-- Question Form -->
+            <form method="POST" action="{{ url_for('chatbot') }}">
+
+                <input
+                    type="text"
+                    name="question"
+                    placeholder="Ask your health question..."
+                    maxlength="500"
+                    value="{{ question or '' }}"
+                    required
+                >
+
+                <button type="submit">
+                    Send ➤
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- Medical Disclaimer -->
+        <div class="notice">
+
+            ⚠️ Important Medical Notice:
+
+            This assistant provides general educational
+            information only. It cannot diagnose diseases
+            or replace professional medical advice.
+
+            For medical concerns, consult a qualified doctor.
+            Seek emergency care for severe symptoms.
+
+        </div>
+
+        <!-- Back Button -->
+        <a href="{{ url_for('dashboard') }}" class="back">
+
+            ← Back to Dashboard
+
+        </a>
+
+    </div>
+
+</body>
+
+</html>

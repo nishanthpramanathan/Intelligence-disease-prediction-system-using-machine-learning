@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card result-card">
+
+    <h1>🩺 Disease Prediction Result</h1>
+
+    <p>
+        <strong>Selected Symptoms:</strong>
+        {{ symptoms|join(', ') }}
+    </p>
+
+    <div class="prediction-box">
+        <h2>Predicted Result</h2>
+        <h2 class="prediction-value">{{ prediction }}</h2>
+    </div>
+
+    <div class="notice">
+        <h3>⚠️ Important Medical Notice</h3>
+        <p>
+            This result is only a prediction from an educational machine
+            learning model trained on a particular dataset.
+            It is not a medical diagnosis or medical advice.
+            The model may produce incorrect results.
+        </p>
+        <p>
+            Please consult a qualified doctor for proper medical evaluation.
+            If you experience severe or emergency symptoms, seek immediate
+            medical attention.
+        </p>
+    </div>
+
+    <a class="button" href="{{ url_for('dashboard') }}">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

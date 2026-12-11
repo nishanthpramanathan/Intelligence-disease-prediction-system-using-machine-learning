@@ -1,0 +1,364 @@
+/* =================================
+   GLOBAL SETTINGS
+================================= */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f8ff;
+    color: #24344d;
+    line-height: 1.6;
+}
+
+
+/* =================================
+   NAVIGATION BAR
+================================= */
+
+.navbar {
+    background: #ffffff;
+    padding: 16px 5%;
+    box-shadow: 0 3px 15px rgba(20, 60, 110, 0.08);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-container {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: #1266b2;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #34445c;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.nav-links a:hover {
+    color: #0879d1;
+}
+
+.nav-links .register-btn {
+    background: #0879d1;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+}
+
+.nav-links .logout-btn {
+    color: #e04444;
+}
+
+
+/* =================================
+   MAIN CONTENT
+================================= */
+
+.main-container {
+    max-width: 1150px;
+    margin: 35px auto;
+    padding: 0 20px;
+    min-height: 75vh;
+}
+
+
+/* =================================
+   HERO SECTION
+================================= */
+
+.hero {
+    background: linear-gradient(
+        135deg,
+        #e4f3ff,
+        #ffffff
+    );
+
+    padding: 65px 40px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 25px rgba(20, 80, 140, 0.08);
+}
+
+.hero h1 {
+    font-size: 38px;
+    color: #07569c;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 17px;
+    color: #53677f;
+}
+
+
+/* =================================
+   CARDS
+================================= */
+
+.card {
+    background: #ffffff;
+    padding: 28px;
+    border-radius: 16px;
+    margin-bottom: 22px;
+
+    box-shadow: 0 5px 20px rgba(30, 80, 130, 0.07);
+
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+
+    box-shadow: 0 9px 25px rgba(30, 80, 130, 0.12);
+}
+
+.card h2,
+.card h3 {
+    color: #07569c;
+    margin-bottom: 14px;
+}
+
+
+/* =================================
+   LOGIN AND REGISTER
+================================= */
+
+.narrow {
+    max-width: 450px;
+    margin: 40px auto;
+}
+
+label {
+    display: block;
+    margin: 14px 0 7px;
+    font-weight: 600;
+    color: #34445c;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccdbea;
+    border-radius: 9px;
+    background: #ffffff;
+    font-size: 15px;
+    outline: none;
+    transition: 0.3s;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: #0879d1;
+    box-shadow: 0 0 0 3px rgba(8, 121, 209, 0.12);
+}
+
+
+/* =================================
+   BUTTONS
+================================= */
+
+button,
+.button {
+    display: inline-block;
+    background: #0879d1;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 9px;
+
+    padding: 13px 22px;
+    margin-top: 18px;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    text-decoration: none;
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+button:hover,
+.button:hover {
+    background: #07569c;
+    transform: translateY(-2px);
+}
+
+
+/* =================================
+   SYMPTOMS
+================================= */
+
+.symptoms {
+    display: grid;
+
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(210px, 1fr)
+    );
+
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.check {
+    background: #f0f7ff;
+    padding: 12px;
+    border-radius: 9px;
+    border: 1px solid #d9eaff;
+    transition: 0.3s;
+}
+
+.check:hover {
+    background: #e1f0ff;
+}
+
+.check input {
+    margin-right: 8px;
+}
+
+
+/* =================================
+   NOTIFICATIONS
+================================= */
+
+.notice {
+    background: #fff4d6;
+    color: #805b12;
+
+    padding: 14px 18px;
+    border-radius: 10px;
+
+    margin-bottom: 20px;
+    border-left: 4px solid #f0b429;
+}
+
+
+/* =================================
+   TABLE
+================================= */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+th {
+    background: #0879d1;
+    color: white;
+    padding: 14px;
+    text-align: left;
+}
+
+td {
+    padding: 13px;
+    border-bottom: 1px solid #e5edf5;
+    text-align: left;
+}
+
+tr:hover {
+    background: #f0f7ff;
+}
+
+
+/* =================================
+   FOOTER
+================================= */
+
+.footer {
+    background: #10365e;
+    color: white;
+    padding: 35px 20px;
+    text-align: center;
+    margin-top: 50px;
+}
+
+.footer h3 {
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.footer p {
+    color: #d5e7f8;
+    margin: 6px 0;
+}
+
+.footer-bottom {
+    border-top: 1px solid #42617f;
+    margin-top: 20px;
+    padding-top: 18px;
+    font-size: 13px;
+}
+
+
+/* =================================
+   RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 768px) {
+
+    .nav-container {
+        flex-direction: column;
+    }
+
+    .nav-links {
+        justify-content: center;
+        gap: 14px;
+    }
+
+    .hero {
+        padding: 35px 22px;
+    }
+
+    .hero h1 {
+        font-size: 28px;
+    }
+
+    .main-container {
+        padding: 0 14px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    table {
+        font-size: 13px;
+    }
+
+    th,
+    td {
+        padding: 9px;
+    }
+}

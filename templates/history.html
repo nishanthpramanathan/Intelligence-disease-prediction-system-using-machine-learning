@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card history-card">
+
+    <h1>📋 Prediction History</h1>
+
+    <p>View your previous disease prediction results.</p>
+
+    {% if records %}
+
+    <div class="table-container">
+        <table>
+
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Date & Time</th>
+                    <th>Selected Symptoms</th>
+                    <th>Predicted Result</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for r in records %}
+
+                <tr>
+                    <td>{{ loop.index }}</td>
+
+                    <td>{{ r.created_at.strftime('%d-%m-%Y %I:%M %p') if r.created_at else 'N/A' }}</td>
+
+                    <td>{{ r.symptoms }}</td>
+
+                    <td>
+                        <strong>{{ r.predicted_label }}</strong>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-history">
+        <h3>📭 No History Available</h3>
+        <p>You haven't made any predictions yet.</p>
+
+        <a href="{{ url_for('dashboard') }}" class="button">
+            Go to Dashboard
+        </a>
+    </div>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('dashboard') }}" class="button">
+        ← Back to Dashboard
+    </a>
+
+    <p class="notice">
+        Note: Prediction history is for educational reference only.
+        It is not a medical diagnosis.
+    </p>
+
+</div>
+
+{% endblock %}

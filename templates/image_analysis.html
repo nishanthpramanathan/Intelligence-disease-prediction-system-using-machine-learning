@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+.image-container {
+    max-width: 750px;
+    margin: 30px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgba(20,80,130,0.10);
+}
+
+.image-header {
+    text-align: center;
+    background: linear-gradient(135deg, #07569c, #1595d3);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+.image-header h1 {
+    margin-bottom: 10px;
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 10px;
+    color: #07569c;
+    font-weight: bold;
+}
+
+.form-group select,
+.form-group input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+.preview-box {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.preview-box img {
+    max-width: 100%;
+    max-height: 350px;
+    border-radius: 12px;
+    display: none;
+    margin: auto;
+}
+
+.analyze-btn {
+    background: #0879d1;
+    color: white;
+    border: none;
+    padding: 14px 25px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    width: 100%;
+}
+
+.result-box {
+    background: #eff6ff;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 25px;
+    color: #07569c;
+    line-height: 1.7;
+}
+
+.notice {
+    background: #fff7ed;
+    color: #9a3412;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 20px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+</style>
+
+
+<div class="image-container">
+
+    <div class="image-header">
+
+        <h1>🧬 AI Medical Image Analysis</h1>
+
+        <p>
+            Upload a medical image for educational
+            image screening.
+        </p>
+
+    </div>
+
+
+    <form method="POST"
+          enctype="multipart/form-data"
+          action="{{ url_for('image_analysis') }}">
+
+        <div class="form-group">
+
+            <label>Select Image Category</label>
+
+            <select name="category" required>
+
+                <option value="">Choose Category</option>
+
+                <option value="skin"
+                {% if selected_category == 'skin' %}selected{% endif %}>
+                    🩹 Skin Image
+                </option>
+
+                <option value="eye"
+                {% if selected_category == 'eye' %}selected{% endif %}>
+                    👁️ Eye Image
+                </option>
+
+                <option value="tongue"
+                {% if selected_category == 'tongue' %}selected{% endif %}>
+                    👅 Tongue Image
+                </option>
+
+                <option value="other"
+                {% if selected_category == 'other' %}selected{% endif %}>
+                    🧑 Other Body Medical Image
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>Upload Medical Image</label>
+
+            <input
+                type="file"
+                name="image"
+                accept="image/png,image/jpeg,image/webp"
+                onchange="previewImage(event)"
+                required
+            >
+
+        </div>
+
+
+        <div class="preview-box">
+
+            <img id="imagePreview" alt="Selected image preview">
+
+        </div>
+
+
+        <button type="submit" class="analyze-btn">
+
+            📷 Upload Image
+
+        </button>
+
+    </form>
+
+
+    {% if uploaded_image %}
+
+    <div class="result-box">
+
+        <h3>✅ Image Uploaded Successfully</h3>
+
+        <p>
+            Category:
+            {{ categories[selected_category] }}
+        </p>
+
+        <img
+            src="{{ url_for('static', filename='uploads/' + uploaded_image) }}"
+            alt="Uploaded medical image"
+            style="max-width:100%;max-height:300px;border-radius:12px;"
+        >
+
+        <p>{{ result_message }}</p>
+
+    </div>
+
+    {% endif %}
+
+
+    <div class="notice">
+
+        ⚠️ Medical Disclaimer:
+
+        This feature is currently in the image-upload stage.
+        It does not identify or diagnose diseases.
+        AI analysis will be added after connecting suitable
+        trained models. Consult a qualified doctor for diagnosis.
+
+    </div>
+
+</div>
+
+
+<script>
+
+function previewImage(event) {
+
+    const image = document.getElementById("imagePreview");
+
+    const file = event.target.files[0];
+
+    if (file) {
+
+        image.src = URL.createObjectURL(file);
+
+        image.style.display = "block";
+
+    } else {
+
+        image.style.display = "none";
+
+    }
+
+}
+
+</script>
+
+{% endblock %}

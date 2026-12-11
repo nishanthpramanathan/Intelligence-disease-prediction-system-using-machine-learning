@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card narrow register-card">
+
+    <h1>📝 Create Account</h1>
+
+    <p>Register to access the Intelligent Disease Prediction System.</p>
+
+    <form method="POST">
+
+        <label for="username">Username</label>
+        <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Choose a username"
+            required
+            minlength="3"
+            autocomplete="username"
+        >
+
+        <label for="password">Password</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Create a password (8+ characters)"
+            required
+            minlength="8"
+            autocomplete="new-password"
+        >
+
+        <button type="submit" class="button">
+            Create Account
+        </button>
+
+    </form>
+
+    <p class="register-footer">
+        Already have an account?
+        <a href="{{ url_for('login') }}">Login here</a>
+    </p>
+
+</div>
+
+{% endblock %}
