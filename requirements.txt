@@ -1,4 +1,5 @@
 Flask 
+Flash-SQLAlchemy
 numpy 
 pandas
 scikit-learn
